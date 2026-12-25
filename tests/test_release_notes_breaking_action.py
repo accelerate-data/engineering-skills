@@ -25,14 +25,14 @@ Intro text padded to push the breaking section past four hundred characters. """
 
 ### Every saved key must be re-entered
 
-### Who is affected
+#### Who is affected
 Every saved key.
 
-### What to do
+#### What to do
 1. Open settings.
 2. Enter the key.
 
-### Not affected
+#### Not affected
 Cloud roles.
 """
 
@@ -63,7 +63,7 @@ class ExtractBreakingChangesTests(unittest.TestCase):
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]["pr_number"], 7467)
         self.assertEqual(records[0]["headline"], "Every saved key must be re-entered")
-        self.assertIn("### What to do", records[0]["markdown"])
+        self.assertIn("#### What to do", records[0]["markdown"])
 
     def test_labeled_pr_without_block_is_an_error(self) -> None:
         change = Change(
@@ -98,7 +98,7 @@ class ExtractBreakingChangesTests(unittest.TestCase):
             author="dave",
             pr_number=7600,
             pr_labels=["breaking"],
-            body="## Breaking change\n\n### What to do\n1. step\n",
+            body="## Breaking change\n\n#### What to do\n1. step\n",
         )
         records, errors = extract_breaking_changes(notes_with([change]))
         self.assertEqual(records, [])
@@ -110,7 +110,7 @@ class ValidateBreakingSectionTests(unittest.TestCase):
         "pr_number": 7467,
         "author": "alice",
         "headline": "Every saved key must be re-entered",
-        "markdown": "### Every saved key must be re-entered\n\n### What to do\n1. Open settings.\n",
+        "markdown": "### Every saved key must be re-entered\n\n#### What to do\n1. Open settings.\n",
     }
 
     def markdown(self, records: list[dict[str, str]]) -> str:

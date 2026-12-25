@@ -11,7 +11,7 @@ Fork of the OpenHands `release-notes` plugin, used by the Studio release workflo
 
 ## Breaking-change authoring contract
 
-A PR that introduces an operator-facing breaking change carries the `breaking` label and a `## Breaking change` section in its description. The section has a `### <operator-facing headline>`, an optional `### Who is affected`, a required non-empty `### What to do` with steps, and an optional `### Not affected`. A valid block surfaces even without the label; a `breaking`-labeled PR with no valid block fails generation.
+A PR that introduces an operator-facing breaking change carries the `breaking` label and a `## Breaking change` section in its description. The section has a `### <operator-facing headline>`, an optional `#### Who is affected`, a required non-empty `#### What to do` with steps, and an optional `#### Not affected`. A valid block surfaces even without the label; a `breaking`-labeled PR with no valid block fails generation.
 
 ## Release Notes Format
 
@@ -28,10 +28,10 @@ Overview paragraph.
 
 #### <operator-facing headline>
 
-#### Who is affected
+##### Who is affected
 <scope>
 
-#### What to do
+##### What to do
 1. <step>
 
 First included in: v1.2.0, build 2026-03-06 (commit abc1234). [#456](https://github.com/org/repo/pull/456) @maintainer
