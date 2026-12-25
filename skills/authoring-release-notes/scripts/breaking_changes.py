@@ -9,8 +9,9 @@ HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 LEVEL_TWO_HEADING_RE = re.compile(r"^##\s+")
 BREAKING_PR_HEADING_RE = re.compile(r"^##\s+Breaking change\s*$", re.IGNORECASE)
 HEADLINE_RE = re.compile(r"^###\s+(.+?)\s*$")
-SUBHEADING_RE = re.compile(r"^###\s+")
-WHAT_TO_DO_RE = re.compile(r"^###\s+What to do\s*$", re.IGNORECASE)
+SUBHEADING_RE = re.compile(r"^#{1,4}\s+")
+CHILD_LEVEL_RE = re.compile(r"^###\s+")
+WHAT_TO_DO_RE = re.compile(r"^####\s+What to do\s*$", re.IGNORECASE)
 RELEASE_BREAKING_HEADING_RE = re.compile(
     r"^###\s+(?:⚠️\s*)?Breaking changes?\s*$", re.IGNORECASE | re.MULTILINE
 )
@@ -59,8 +60,10 @@ def parse_breaking_section(body: str) -> tuple[dict[str, str] | None, list[str]]
 
     headline = headline_match.group(1)
     errors: list[str] = []
+    if any(CHILD_LEVEL_RE.match(line.strip()) for line in block_lines[1:]):
+        errors.append("Breaking change subheadings must use #### level headings")
     if not any(WHAT_TO_DO_RE.match(line.strip()) for line in block_lines):
-        errors.append("Breaking change section is missing a ### What to do subsection")
+        errors.append("Breaking change section is missing a #### What to do subsection")
     else:
         subheading_index = next(
             index
@@ -73,7 +76,7 @@ def parse_breaking_section(body: str) -> tuple[dict[str, str] | None, list[str]]
                 break
             action_lines.append(line)
         if not any(line.strip() for line in action_lines):
-            errors.append("Breaking change section has an empty ### What to do subsection")
+            errors.append("Breaking change section has an empty #### What to do subsection")
 
     return {"headline": headline, "markdown": markdown}, errors
 

@@ -36,14 +36,14 @@ Text.
 
 ### Every saved key must be re-entered
 
-### Who is affected
+#### Who is affected
 Every saved key.
 
-### What to do
+#### What to do
 1. Open settings.
 2. Enter the key.
 
-### Not affected
+#### Not affected
 Cloud roles.
 
 ## Testing Instructions
@@ -53,8 +53,8 @@ Cloud roles.
         self.assertEqual(errors, [])
         assert block is not None
         self.assertEqual(block["headline"], "Every saved key must be re-entered")
-        self.assertIn("### Who is affected", block["markdown"])
-        self.assertIn("### What to do", block["markdown"])
+        self.assertIn("#### Who is affected", block["markdown"])
+        self.assertIn("#### What to do", block["markdown"])
         self.assertNotIn("## Testing Instructions", block["markdown"])
 
     def test_missing_section_is_not_an_error(self) -> None:
@@ -63,13 +63,13 @@ Cloud roles.
         self.assertEqual(errors, [])
 
     def test_missing_headline_is_an_error(self) -> None:
-        body = "## Breaking change\n\n### What to do\n1. Do it.\n"
+        body = "## Breaking change\n\n#### What to do\n1. Do it.\n"
         block, errors = parse_breaking_section(body)
         assert block is not None
         self.assertTrue(any("headline" in error for error in errors), errors)
 
     def test_empty_what_to_do_is_an_error(self) -> None:
-        body = "## Breaking change\n\n### Do the thing\n\n### What to do\n\n"
+        body = "## Breaking change\n\n### Do the thing\n\n#### What to do\n\n"
         block, errors = parse_breaking_section(body)
         assert block is not None
         self.assertTrue(any("What to do" in error for error in errors), errors)
@@ -89,17 +89,31 @@ class RenderTests(unittest.TestCase):
                 "pr_number": 7467,
                 "author": "hbanerjee74",
                 "headline": "Every saved key must be re-entered",
-                "markdown": "### Every saved key must be re-entered\n\n### Who is affected\nEvery saved key.\n\n### What to do\n1. Open settings.\n",
+                "markdown": "### Every saved key must be re-entered\n\n#### Who is affected\nEvery saved key.\n\n#### What to do\n1. Open settings.\n",
             }
         ]
         rendered = render_breaking_section(records, "v0.1.94", "2026-12-21", COMMIT, REPO)
         self.assertTrue(rendered.startswith("### ⚠️ Breaking changes\n"))
         self.assertIn("#### Every saved key must be re-entered", rendered)
-        self.assertIn("#### Who is affected", rendered)
-        self.assertIn("#### What to do", rendered)
+        self.assertIn("##### Who is affected", rendered)
+        self.assertIn("##### What to do", rendered)
         self.assertIn("First included in: v0.1.94, build 2026-12-21 (commit c684582).", rendered)
         self.assertIn("[#7467](https://github.com/accelerate-data/studio/pull/7467)", rendered)
         self.assertIn("@hbanerjee74", rendered)
+
+    def test_headline_is_level_four_and_children_level_five(self) -> None:
+        records = [
+            {
+                "pr_number": 1,
+                "author": "alice",
+                "headline": "Headline",
+                "markdown": "### Headline\n\n#### Who is affected\nAll.\n\n#### What to do\n1. Step.\n",
+            }
+        ]
+        rendered = render_breaking_section(records, "v0.1.94", "2026-12-21", COMMIT, REPO)
+        self.assertIn("#### Headline\n", rendered)
+        self.assertIn("##### Who is affected\n", rendered)
+        self.assertIn("##### What to do\n", rendered)
 
     def test_render_returns_empty_for_no_records(self) -> None:
         self.assertEqual(render_breaking_section([], "v0.1.94", "2026-12-21", COMMIT, REPO), "")
@@ -111,7 +125,7 @@ class AssembleTests(unittest.TestCase):
             "pr_number": 7467,
             "author": "hbanerjee74",
             "headline": "Every saved key must be re-entered",
-            "markdown": "### Every saved key must be re-entered\n\n### What to do\n1. Open settings.\n",
+            "markdown": "### Every saved key must be re-entered\n\n#### What to do\n1. Open settings.\n",
         }
     ]
 
@@ -173,7 +187,7 @@ Overview paragraph.
             "pr_number": 7467,
             "author": "hbanerjee74",
             "headline": "Every saved key must be re-entered",
-            "markdown": "### Every saved key must be re-entered\n\n### What to do\n1. Open settings.\n",
+            "markdown": "### Every saved key must be re-entered\n\n#### What to do\n1. Open settings.\n",
         }
     ]
 
