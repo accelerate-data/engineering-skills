@@ -1,7 +1,12 @@
 {
   "generated_at": "2026-08-18T00:00:00Z",
   "repo_root": "engineering-skills",
-  "primary_languages": ["Markdown", "JSON", "Shell", "YAML"],
+  "primary_languages": [
+    "Markdown",
+    "JSON",
+    "Shell",
+    "YAML"
+  ],
   "package_managers": [
     {
       "name": "npm (root wrappers)",
@@ -36,7 +41,7 @@
     },
     "skills": {
       "path": "skills/",
-      "description": "Canonical skill directories (18 skills). Each skill owns its SKILL.md and any supporting references, assets, scripts, or agents. grill-with-docs and handoff are integrated verbatim from Matt Pocock's MIT-licensed skills repo and carry an ATTRIBUTION.md."
+      "description": "Canonical skill directories (19 skills). Each skill owns its SKILL.md and any supporting references, assets, scripts, or agents. authoring-release-notes is a fork of the MIT-licensed OpenHands release-notes plugin and carries an ATTRIBUTION.md; grill-with-docs and handoff are integrated verbatim from Matt Pocock's MIT-licensed skills repo and carry an ATTRIBUTION.md."
     },
     "eval_harness": {
       "path": "tests/evals/",
