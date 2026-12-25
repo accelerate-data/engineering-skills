@@ -19,6 +19,7 @@ Environment Variables:
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -33,6 +34,8 @@ from openhands.tools.preset.default import get_default_condenser, get_default_to
 script_dir = Path(__file__).parent
 sys.path.insert(0, str(script_dir))
 
+from breaking_changes import assemble_release_notes  # noqa: E402
+from extract_breaking_changes import extract_breaking_changes  # noqa: E402
 from generate_release_notes import Change, ReleaseNotes, generate_release_notes, set_github_output  # noqa: E402
 from prompt import format_prompt  # noqa: E402
 from validate_release_notes import append_reference_coverage_appendix  # noqa: E402
@@ -138,17 +141,36 @@ def _format_change_block(change: Change, repo_name: str) -> str:
     )
 
 
-def build_change_candidates(notes: ReleaseNotes) -> str:
+def build_change_candidates(
+    notes: ReleaseNotes,
+    excluded_pr_numbers: set[int] | None = None,
+) -> str:
     """Build the structured candidate change list for the agent prompt."""
+    excluded = excluded_pr_numbers or set()
     lines: list[str] = []
     for category in CATEGORY_ORDER:
-        changes = notes.changes.get(category, [])
+        changes = [
+            change
+            for change in notes.changes.get(category, [])
+            if change.pr_number not in excluded
+        ]
         if not changes:
             continue
-        lines.append(f"\nSuggested {category}:" )
+        lines.append(f"\nSuggested {category}:")
         for change in changes:
             lines.append(_format_change_block(change, notes.repo_name))
     return "\n".join(lines).strip()
+
+
+def format_breaking_list(records: list[dict[str, Any]]) -> str:
+    if not records:
+        return "- None"
+    lines = []
+    for record in records:
+        ref = f"#{record['pr_number']}" if record.get("pr_number") else "commit"
+        author = f" @{record['author']}" if record.get("author") else ""
+        lines.append(f"- {ref}{author} — {record.get('headline', '')}")
+    return "\n".join(lines)
 
 
 def build_new_contributors(notes: ReleaseNotes) -> str:
@@ -172,8 +194,19 @@ def extract_markdown(text: str) -> str:
     return cleaned
 
 
-def build_prompt(notes: ReleaseNotes, include_internal: bool, output_format: str) -> str:
+def build_prompt(
+    notes: ReleaseNotes,
+    include_internal: bool,
+    output_format: str,
+    breaking_records: list[dict[str, Any]] | None = None,
+) -> str:
     """Build the prompt sent to the release-notes agent."""
+    records = breaking_records or []
+    excluded = {
+        int(record["pr_number"])
+        for record in records
+        if record.get("pr_number") is not None
+    }
     return format_prompt(
         repo_name=notes.repo_name,
         tag=notes.tag,
@@ -186,8 +219,9 @@ def build_prompt(notes: ReleaseNotes, include_internal: bool, output_format: str
             f"https://github.com/{notes.repo_name}/compare/"
             f"{notes.previous_tag}...{notes.tag}"
         ),
-        change_candidates=build_change_candidates(notes),
+        change_candidates=build_change_candidates(notes, excluded),
         new_contributors=build_new_contributors(notes),
+        breaking_changes=format_breaking_list(records),
     )
 
 
@@ -248,10 +282,30 @@ def main() -> None:
         include_internal=config["include_internal"],
     )
 
+    breaking_records, breaking_errors = extract_breaking_changes(notes)
+    if breaking_errors:
+        for error in breaking_errors:
+            logger.error("Breaking-change validation failed: %s", error)
+        raise RuntimeError("Breaking-change validation failed: " + "; ".join(breaking_errors))
+
+    with open("breaking_changes.json", "w") as file:
+        json.dump(breaking_records, file, indent=2)
+    with open("release_meta.json", "w") as file:
+        json.dump(
+            {
+                "tag": notes.tag,
+                "build_date": notes.date,
+                "commit_sha": notes.tag_commit,
+            },
+            file,
+            indent=2,
+        )
+
     prompt = build_prompt(
         notes=notes,
         include_internal=config["include_internal"],
         output_format=config["output_format"],
+        breaking_records=breaking_records,
     )
 
     agent = create_agent(config)
@@ -262,6 +316,14 @@ def main() -> None:
             "LLM_API_KEY": config["api_key"],
             "GITHUB_TOKEN": config["github_token"],
         },
+    )
+    markdown = assemble_release_notes(
+        markdown,
+        breaking_records,
+        notes.tag,
+        notes.date,
+        notes.tag_commit,
+        notes.repo_name,
     )
     markdown = append_reference_coverage_appendix(
         markdown,

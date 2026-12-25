@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from dataclasses import dataclass
 
+from breaking_changes import RELEASE_BREAKING_HEADING_RE, render_breaking_section, render_build_stamp
 from generate_release_notes import CATEGORIES, ReleaseNotes, generate_release_notes, get_env
 
 PR_REF_PATTERN = re.compile(r"#(\d+)\b")
@@ -114,7 +116,7 @@ def _scan_reference_mentions(markdown: str, context: ValidationContext) -> Menti
             current_heading = line
             continue
 
-        if not line.startswith("- "):
+        if not line.startswith("- ") and not line.startswith("First included in:"):
             continue
 
         refs = _extract_explicit_references(line)
@@ -227,6 +229,33 @@ def append_reference_coverage_appendix(
     return "\n".join(base_lines + [""] + appendix_lines + [""])
 
 
+def validate_breaking_section(
+    markdown: str,
+    records: list[dict[str, object]],
+    tag: str,
+    build_date: str,
+    commit_sha: str,
+    repo_name: str,
+) -> list[str]:
+    """Verify the build stamp and authoritative breaking blocks appear verbatim."""
+    errors: list[str] = []
+    stamp = render_build_stamp(build_date, commit_sha, repo_name)
+    if stamp not in markdown:
+        errors.append(f"Release notes are missing the build stamp: {stamp}")
+
+    expected = render_breaking_section(records, tag, build_date, commit_sha, repo_name)
+    if expected:
+        if expected.strip() not in markdown:
+            errors.append(
+                "Breaking change section is missing or was not rendered verbatim from the authoritative blocks"
+            )
+    elif RELEASE_BREAKING_HEADING_RE.search(markdown):
+        errors.append(
+            "Release notes contain an unexpected breaking changes section when no breaking PRs are in range"
+        )
+    return errors
+
+
 def validate_release_notes_markdown(
     markdown: str,
     notes: ReleaseNotes,
@@ -315,6 +344,27 @@ def main() -> None:
 
     with open(args.markdown_file) as file:
         markdown = file.read()
+
+    try:
+        with open("breaking_changes.json") as file:
+            breaking_records = json.load(file)
+        with open("release_meta.json") as file:
+            release_meta = json.load(file)
+    except FileNotFoundError as exc:
+        raise ReleaseNotesValidationError(
+            f"Missing breaking-change metadata written by the generation step: {exc}"
+        ) from exc
+
+    breaking_errors = validate_breaking_section(
+        markdown,
+        breaking_records,
+        str(release_meta["tag"]),
+        str(release_meta["build_date"]),
+        str(release_meta["commit_sha"]),
+        repo_name,
+    )
+    if breaking_errors:
+        raise ReleaseNotesValidationError("\n".join(breaking_errors))
 
     summary = validate_release_notes_markdown(
         markdown,

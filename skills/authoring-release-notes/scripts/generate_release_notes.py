@@ -193,6 +193,7 @@ class ReleaseNotes:
     date: str
     repo_name: str
     commit_count: int = 0
+    tag_commit: str = ""
     changes: dict[str, list[Change]] = field(default_factory=dict)
     contributors: list[Contributor] = field(default_factory=list)
     new_contributors: list[Contributor] = field(default_factory=list)
@@ -477,6 +478,20 @@ def get_tag_date(repo_name: str, tag: str, token: str) -> str:
         return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
+def get_tag_commit(repo_name: str, tag: str, token: str) -> str:
+    """Get the commit SHA a tag resolves to (dereferencing annotated tags)."""
+    try:
+        ref = github_api_request(f"/repos/{repo_name}/git/ref/tags/{tag}", token)
+        obj = ref["object"]
+        if obj["type"] == "tag":
+            tag_obj = github_api_request(f"/repos/{repo_name}/git/tags/{obj['sha']}", token)
+            return str(tag_obj.get("object", {}).get("sha") or "")
+        return str(obj.get("sha") or "")
+    except Exception as e:
+        print(f"Warning: Could not get tag commit for {tag}: {e}", file=sys.stderr)
+        return ""
+
+
 def _process_commit(
     commit_data: dict[str, Any], repo_name: str, token: str
 ) -> Change | None:
@@ -631,8 +646,9 @@ def generate_release_notes(
 
     print(f"Generating release notes: {previous_tag} -> {tag}")
 
-    # Get tag date
+    # Get tag date and commit
     tag_date = get_tag_date(repo_name, tag, token)
+    tag_commit = get_tag_commit(repo_name, tag, token)
 
     # Get commits between tags
     commits = get_commits_between_tags(repo_name, previous_tag, tag, token)
@@ -660,6 +676,7 @@ def generate_release_notes(
         date=tag_date,
         repo_name=repo_name,
         commit_count=len(commits),
+        tag_commit=tag_commit,
         changes=categorized,
         contributors=contributors,
         new_contributors=new_contributors,

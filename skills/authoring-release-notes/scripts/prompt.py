@@ -26,7 +26,7 @@ Your job is editorial, not mechanical:
 - format PR references as `(#123) @username`; if you group multiple PRs, include each reference explicitly, for example `(#123) @alice, (#124) @bob`
 - if you mention a standalone commit instead of a PR, format it as `(abc1234) @username`
 - include every new contributor listed below in the `### 👥 New Contributors` section
-- for breaking changes, briefly note the migration path when the provided context makes it clear
+- Do not write a breaking changes section. The generator inserts the authoritative, verbatim `### ⚠️ Breaking changes` section from the breaking-change PR blocks listed below; do not paraphrase, reword, move or duplicate those PRs in any other section.
 
 Return markdown only. Do not wrap the result in a code fence.
 
@@ -34,7 +34,6 @@ Required structure:
 - `## [{tag}] - {date}`
 - a short conversational overview paragraph immediately after the title
 - optional top-level highlight bullets (maximum 3) before the categorized sections
-- `### ⚠️ Breaking Changes` when applicable
 - `### ✨ New Features` when applicable
 - `### 🐛 Bug Fixes` when applicable
 - `### 📚 Documentation` only when notable
@@ -53,6 +52,9 @@ Release metadata:
 
 Candidate changes:
 {change_candidates}
+
+Breaking-change PRs (already covered by the generator's verbatim section; do not repeat):
+{breaking_changes}
 
 New contributors:
 {new_contributors}
@@ -74,6 +76,7 @@ def format_prompt(
     full_changelog_url: str,
     change_candidates: str,
     new_contributors: str,
+    breaking_changes: str = "- None",
 ) -> str:
     """Format the release-notes prompt."""
     return PROMPT.format(
@@ -87,4 +90,5 @@ def format_prompt(
         full_changelog_url=full_changelog_url,
         change_candidates=change_candidates,
         new_contributors=new_contributors,
+        breaking_changes=breaking_changes,
     )
