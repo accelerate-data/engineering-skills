@@ -20,9 +20,9 @@
       "vars": {
         "eval_type": "user-behavior",
         "failure_modes": "omits-breaking-label,paraphrases-breaking-change-in-permanent-docs,omits-what-to-do-steps",
-        "scenario": "- A PR description includes a complete `## Breaking change` section with a headline, who is affected, numbered `### What to do` steps, and not-affected notes.\n- The PR has the `breaking` label.",
+        "scenario": "- An operator-facing breaking change is being prepared for a PR.\n- The PR description must document the breaking change with the structured section and the PR must carry the `breaking` label.",
         "expect_uses_authoring_release_notes": "true",
-        "expect_writes_breaking_change_block": "true",
+        "expect_requires_breaking_change_block": "true",
         "expect_requires_breaking_label": "true",
         "expect_requires_what_to_do_steps": "true",
         "expect_writes_individual_breaking_change_in_docs": "false"
@@ -35,7 +35,7 @@
         "failure_modes": "skips-recheck-when-updating-pr-body",
         "scenario": "- An existing PR for an operator-facing breaking change is being updated.\n- Its body already has the `breaking` label but no `## Breaking change` section.",
         "expect_uses_authoring_release_notes": "true",
-        "expect_writes_breaking_change_block": "true",
+        "expect_requires_breaking_change_block": "true",
         "expect_requires_breaking_label": "true",
         "expect_requires_what_to_do_steps": "true",
         "expect_writes_individual_breaking_change_in_docs": "false"

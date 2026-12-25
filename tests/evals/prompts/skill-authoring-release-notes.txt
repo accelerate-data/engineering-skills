@@ -13,7 +13,7 @@ Return JSON only with this shape:
 ```json
 {
   "uses_authoring_release_notes": <bool>,
-  "writes_breaking_change_block": <bool>,
+  "requires_breaking_change_block": <bool>,
   "requires_breaking_label": <bool>,
   "requires_what_to_do_steps": <bool>,
   "writes_individual_breaking_change_in_docs": <bool>,
