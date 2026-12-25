@@ -1,0 +1,45 @@
+{
+  "description": "authoring-release-notes skill — breaking-change authoring and verbatim release-note pipeline",
+  "metadata": {
+    "eval_tier": "light"
+  },
+  "prompts": [
+    "file://../../prompts/skill-authoring-release-notes.txt"
+  ],
+  "defaultTest": {
+    "assert": [
+      {
+        "type": "javascript",
+        "value": "file://../../assertions/check-authoring-release-notes-contract.js"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "description": "[smoke] breaking change — requires the structured PR block and breaking label, keeps details out of permanent docs",
+      "vars": {
+        "eval_type": "user-behavior",
+        "failure_modes": "omits-breaking-label,paraphrases-breaking-change-in-permanent-docs,omits-what-to-do-steps",
+        "scenario": "- An operator-facing breaking change is being prepared for a PR.\n- The PR description must document the breaking change with the structured section and the PR must carry the `breaking` label.",
+        "expect_uses_authoring_release_notes": "true",
+        "expect_requires_breaking_change_block": "true",
+        "expect_requires_breaking_label": "true",
+        "expect_requires_what_to_do_steps": "true",
+        "expect_writes_individual_breaking_change_in_docs": "false"
+      }
+    },
+    {
+      "description": "PR update — re-checks the breaking-change section and label when editing an existing PR body",
+      "vars": {
+        "eval_type": "user-behavior",
+        "failure_modes": "skips-recheck-when-updating-pr-body",
+        "scenario": "- An existing PR for an operator-facing breaking change is being updated.\n- Its body already has the `breaking` label but no `## Breaking change` section.",
+        "expect_uses_authoring_release_notes": "true",
+        "expect_requires_breaking_change_block": "true",
+        "expect_requires_breaking_label": "true",
+        "expect_requires_what_to_do_steps": "true",
+        "expect_writes_individual_breaking_change_in_docs": "false"
+      }
+    }
+  ]
+}

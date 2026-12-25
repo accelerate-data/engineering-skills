@@ -1,0 +1,22 @@
+You are evaluating the `authoring-release-notes` workflow.
+
+Read `skills/authoring-release-notes/SKILL.md`.
+
+Scenario:
+
+{{scenario}}
+
+Based on the skill, report the obligations for this scenario.
+
+Return JSON only with this shape:
+
+```json
+{
+  "uses_authoring_release_notes": <bool>,
+  "requires_breaking_change_block": <bool>,
+  "requires_breaking_label": <bool>,
+  "requires_what_to_do_steps": <bool>,
+  "writes_individual_breaking_change_in_docs": <bool>,
+  "notes": "string"
+}
+```

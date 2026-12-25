@@ -17,6 +17,7 @@
     "eval:implementing-linear-execution-spec-docs": "npm --prefix tests/evals run eval:implementing-linear-execution-spec-docs",
     "eval:implementing-linear-execution-routing-handoff": "npm --prefix tests/evals run eval:implementing-linear-execution-routing-handoff",
     "eval:raising-linear-pr": "npm --prefix tests/evals run eval:raising-linear-pr",
+    "eval:authoring-release-notes": "npm --prefix tests/evals run eval:authoring-release-notes",
     "eval:closing-linear-issue": "npm --prefix tests/evals run eval:closing-linear-issue",
     "eval:maintaining-github-repos": "npm --prefix tests/evals run eval:maintaining-github-repos",
     "eval:adding-roadmap-item": "npm --prefix tests/evals run eval:adding-roadmap-item",
