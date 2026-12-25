@@ -45,7 +45,7 @@
     },
     "eval_harness": {
       "path": "tests/evals/",
-      "description": "Promptfoo eval harness powered by @accelerate-data/promptfoo-eval-harness. Packages declare metadata.eval_tier (light/standard/high/x_high) and a single [smoke] test; the framework injects the OpenCode CLI provider at run time. Current packages cover the Linear workflow skills, adding-roadmap-item, code-simplifier, maintaining-github-repos, writing-tests, adversarial-review, explaining-code, maintaining-user-flows, reviewing-github-pr, yolo, grill-with-docs, handoff, ai-pr-review-guide, installing-studio-with-vibedata, bundled raising-linear-pr promptfoo DB gate helper tests, eval coverage reporting, Codex compatibility, and the static eval user-behavior quality check. The implementing-linear-issue skill is split into 8 sub-packages for targeted runs: setup-discovery, routing-brainstorming, routing-debugging-design, routing-planning-core, routing-planning-skill-refactor, execution-quality-gates, execution-spec-docs, and execution-routing-handoff."
+      "description": "Promptfoo eval harness powered by @accelerate-data/promptfoo-eval-harness. Packages declare metadata.eval_tier (light/standard/high/x_high) and a single [smoke] test; the framework injects the OpenCode CLI provider at run time. Current packages cover the Linear workflow skills, authoring-release-notes, adding-roadmap-item, code-simplifier, maintaining-github-repos, writing-tests, adversarial-review, explaining-code, maintaining-user-flows, reviewing-github-pr, yolo, grill-with-docs, handoff, ai-pr-review-guide, installing-studio-with-vibedata, bundled raising-linear-pr promptfoo DB gate helper tests, eval coverage reporting, Codex compatibility, and the static eval user-behavior quality check. The implementing-linear-issue skill is split into 8 sub-packages for targeted runs: setup-discovery, routing-brainstorming, routing-debugging-design, routing-planning-core, routing-planning-skill-refactor, execution-quality-gates, execution-spec-docs, and execution-routing-handoff."
     },
     "scripts": {
       "path": "scripts/",
@@ -88,6 +88,7 @@
     "eval_implementing_linear_execution_spec_docs": "npm run eval:implementing-linear-execution-spec-docs",
     "eval_implementing_linear_execution_routing_handoff": "npm run eval:implementing-linear-execution-routing-handoff",
     "eval_raising_linear_pr": "npm run eval:raising-linear-pr",
+    "eval_authoring_release_notes": "npm run eval:authoring-release-notes",
     "eval_closing_linear_issue": "npm run eval:closing-linear-issue",
     "eval_maintaining_github_repos": "npm run eval:maintaining-github-repos",
     "eval_adding_roadmap_item": "npm run eval:adding-roadmap-item",

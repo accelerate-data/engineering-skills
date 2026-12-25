@@ -1,51 +1,17 @@
 ---
 name: authoring-release-notes
-description: Generate consistent, well-structured release notes from git history. Triggered on release tags following semver patterns (v*.*.*) to produce categorized changelog with breaking changes, features, fixes, and contributor attribution.
+description: Generate consistent, well-structured release notes from git history, with authoritative breaking changes authored in PR descriptions rendered verbatim and the release build identified.
 triggers:
 - /release-notes
 ---
 
-# Release Notes Generator Plugin
+# Authoring Release Notes
 
-Automates the generation of standardized release notes for OpenHands repositories using an OpenHands agent. The agent reviews the release range, judges significance, groups related PRs, and produces concise markdown for GitHub releases or changelogs.
+Fork of the OpenHands `release-notes` plugin, used by the Studio release workflow as a composite GitHub Action. The agent writes the editorial release note (overview, highlights, Features, Bug Fixes, Documentation, New Contributors, coverage appendix). The action reads the full PR descriptions in the release range, validates and extracts every `## Breaking change` block, renders those blocks verbatim with build identity, and validates the final body.
 
-## Features
+## Breaking-change authoring contract
 
-- **Automatic tag detection**: Finds the previous release tag to determine the commit range
-- **Agent-based editing**: Lets the agent decide which changes matter, open with a short conversational summary, and group related PRs into higher-signal summaries while keeping toolkit-maintainer-only details out of the main sections unless they are unusually significant
-- **Structured GitHub context**: Supplies PR titles, labels, descriptions, and contributor metadata to guide the agent
-- **Contributor attribution**: Includes PR numbers and author usernames for each change
-- **Attribution validation**: Verifies every change bullet contains explicit PR/commit references and the matching author handles
-- **Full coverage appendix**: Appends a compact `### 🔎 Small Fixes/Internal Changes` section grouped by author when needed so every PR and author in the release range is still listed somewhere in the final markdown
-- **New contributor highlighting**: Identifies first-time human contributors from merged PR history and excludes bot accounts
-- **Flexible output**: Can update GitHub release notes or generate CHANGELOG.md entries
-
-## Quick Start
-
-### As a GitHub Action
-
-Copy the workflow file to your repository:
-
-```bash
-mkdir -p .github/workflows
-curl -o .github/workflows/release-notes.yml \
-  https://raw.githubusercontent.com/OpenHands/extensions/main/plugins/release-notes/workflows/release-notes.yml
-```
-
-PowerShell equivalent:
-
-```powershell
-New-Item -ItemType Directory -Force .github\workflows | Out-Null
-Invoke-WebRequest `
-  -Uri https://raw.githubusercontent.com/OpenHands/extensions/main/plugins/release-notes/workflows/release-notes.yml `
-  -OutFile .github\workflows\release-notes.yml
-```
-
-Configure required secrets (see the README for details).
-
-### Manual Invocation
-
-Use the `/release-notes` trigger in an OpenHands conversation to generate release notes for the current repository.
+A PR that introduces an operator-facing breaking change carries the `breaking` label and a `## Breaking change` section in its description. The section has a `### <operator-facing headline>`, an optional `### Who is affected`, a required non-empty `### What to do` with steps, and an optional `### Not affected`. A valid block surfaces even without the label; a `breaking`-labeled PR with no valid block fails generation.
 
 ## Release Notes Format
 
@@ -54,8 +20,21 @@ Generated release notes follow this structure:
 ```markdown
 ## [v1.2.0] - 2026-03-06
 
-### ⚠️ Breaking Changes
-- Remove deprecated `--legacy` CLI flag (#456) @maintainer
+Built 2026-03-06 from commit [abc1234](https://github.com/org/repo/commit/abc1234).
+
+Overview paragraph.
+
+### ⚠️ Breaking changes
+
+#### <operator-facing headline>
+
+#### Who is affected
+<scope>
+
+#### What to do
+1. <step>
+
+First included in: v1.2.0, build 2026-03-06 (commit abc1234). [#456](https://github.com/org/repo/pull/456) @maintainer
 
 ### ✨ New Features
 - Add support for Claude Sonnet 4.6 model (#445) @contributor1
@@ -63,30 +42,20 @@ Generated release notes follow this structure:
 ### 🐛 Bug Fixes
 - Fix WebSocket reconnection on network interruption (#451) @contributor3
 
-### 📚 Documentation
-- Update installation guide (#442) @contributor2
-
-### 👥 New Contributors
-- @contributor3 made their first contribution in #451
-
 **Full Changelog**: https://github.com/org/repo/compare/v1.1.0...v1.2.0
 ```
 
+- The build stamp sits immediately under the title.
+- The breaking section appears before highlights and Features when there are breaking records; it is omitted when there are none.
+- Breaking blocks are rendered verbatim (headings demoted one level) and are never paraphrased, merged, dropped or invented by the agent.
+- Breaking PRs are not repeated in Features/Bug Fixes/Documentation.
+- The rest of the note remains agent-edited: overview, up to 3 highlight bullets, Features, Bug Fixes, Documentation, New Contributors, and the `### 🔎 Small Fixes/Internal Changes` coverage appendix.
+
 ## Change Categorization
 
-Changes are categorized based on:
+- Breaking changes come from the PR `breaking` label and the structured PR body block, not from commit-prefix guessing.
+- Features, Bug Fixes, Documentation and Internal follow conventional prefixes and PR labels as hints for the editorial sections.
 
-1. **Conventional commit prefixes**: `feat:`, `fix:`, `docs:`, `chore:`, `BREAKING:`
-2. **PR labels**: `breaking-change`, `bug`, `enhancement`, `documentation`
+## Validation Guardrail
 
-| Category | Commit Prefixes | PR Labels |
-|----------|-----------------|-----------|
-| Breaking Changes | `BREAKING:`, `!:` suffix | `breaking-change`, `breaking` |
-| Features | `feat:`, `feature:` | `enhancement`, `feature` |
-| Bug Fixes | `fix:`, `bugfix:` | `bug`, `bugfix` |
-| Documentation | `docs:` | `documentation`, `docs` |
-| Internal | `chore:`, `ci:`, `refactor:`, `test:` | `internal`, `chore`, `ci` |
-
-## Configuration
-
-See the [README](./README.md) for full configuration options and workflow setup instructions.
+The action validates that the build stamp is present, every extracted breaking block appears verbatim with its build line, no unexpected breaking section appears when none is in range, every user-facing bullet has explicit PR/commit references and author handles, and all range PRs are covered (with the compact coverage appendix appended when needed).

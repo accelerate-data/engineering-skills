@@ -27,7 +27,7 @@ Move completed implementation work into review. This skill owns final branch syn
 | 5 | Run the design conformance gate from `references/design-conformance-gate.md` |
 | 6 | Run changed-area validation and stale targeted eval decisions |
 | 7 | Push the prepared branch |
-| 8 | Create or update the PR |
+| 8 | Create or update the PR; for an operator-facing breaking change include the valid `## Breaking change` section and the `breaking` label |
 | 9 | Run the AI PR review via an independent subagent using `ai-pr-review-guide` |
 | 10 | If the verdict is NOT READY, present findings to the user with a fix-vs-reject proposal. Accepted findings hand back to `implementing-linear-issue` — never change code in this phase. Rejected findings are recorded with justification. After the fixes land, resume this phase and re-run the review, counting review turns across hand-backs. Stop on `READY TO MERGE` or when every remaining finding is rejected, for at most 5 review turns total |
 | 11 | Carry the AI review result in the PR body |
@@ -92,6 +92,7 @@ Tool contract: use repo test commands from `repo-map.json`, `git status`, `git p
 - Editing code, tests, docs, or commits in the PR phase.
 - Skipping AC, design, validation, or stale targeted eval gates.
 - Moving the issue to `In Review` before the PR exists.
+- Creating or updating a PR with an operator-facing breaking change without a valid `## Breaking change` section and the `breaking` label.
 - Duplicating acceptance criteria instead of checking the main Linear requirements section.
 - Merging or closing from this phase.
 - Fixing accepted AI review findings by editing code in the PR phase instead of handing back to `implementing-linear-issue`.

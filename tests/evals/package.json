@@ -17,6 +17,7 @@
     "eval:implementing-linear-execution-spec-docs": "ad-evals run packages/implementing-linear-execution-spec-docs/promptfooconfig.json",
     "eval:implementing-linear-execution-routing-handoff": "ad-evals run packages/implementing-linear-execution-routing-handoff/promptfooconfig.json",
     "eval:raising-linear-pr": "ad-evals run packages/raising-linear-pr/promptfooconfig.json",
+    "eval:authoring-release-notes": "ad-evals run packages/authoring-release-notes/promptfooconfig.json",
     "eval:closing-linear-issue": "ad-evals run packages/closing-linear-issue/promptfooconfig.json",
     "eval:maintaining-github-repos": "ad-evals run packages/maintaining-github-repos/promptfooconfig.json",
     "eval:adding-roadmap-item": "ad-evals run packages/adding-roadmap-item/promptfooconfig.json",

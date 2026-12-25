@@ -1,12 +1,8 @@
 # Attribution
 
-This skill is a fork of the OpenHands `release-notes` plugin from
-[`OpenHands/extensions`](https://github.com/OpenHands/extensions), pinned at
-commit `f51ce01c12b7f398f1217b8c3ce6267881ba93af` (`plugins/release-notes/`).
-The upstream plugin is MIT licensed, reproduced below. Modifications in this fork
-add the breaking-change authoring contract, extraction, deterministic rendering,
-and release-gating validation.
+This skill is a fork of the OpenHands `release-notes` plugin from [`OpenHands/extensions`](https://github.com/OpenHands/extensions), pinned at commit `f51ce01c12b7f398f1217b8c3ce6267881ba93af` (`plugins/release-notes/`). The upstream plugin is MIT licensed, reproduced below. Modifications in this fork add the breaking-change authoring contract, extraction, deterministic rendering, and release-gating validation.
 
+```text
 MIT License
 
 Copyright (c) 2025 OpenHands
@@ -28,3 +24,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
